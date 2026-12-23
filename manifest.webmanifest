@@ -1,0 +1,10 @@
+{
+  "name": "Video Cut Studio",
+  "short_name": "Video Cut",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#080d18",
+  "theme_color": "#080d18",
+  "description": "A mobile-first local video editing studio.",
+  "icons": []
+}

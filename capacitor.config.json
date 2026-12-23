@@ -1,0 +1,6 @@
+{
+  "appId": "com.videocut.studio",
+  "appName": "Video Cut Studio",
+  "webDir": "web",
+  "bundledWebRuntime": false
+}

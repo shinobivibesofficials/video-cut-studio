@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="Video Cut Studio — a mobile-first video editor.">
+  <title>Video Cut Studio</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Video Cut Studio home">
+        <span class="brand-mark">VC</span>
+        <span><b>VIDEO CUT</b><small>STUDIO / 01</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="save-state" id="saveState">LOCAL PROJECT</span>
+        <button class="icon-btn" id="newProjectBtn" title="New project">＋</button>
+        <button class="primary-btn" id="exportBtn">Export <span>↗</span></button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-column">
+        <div class="section-heading">
+          <div><span class="eyebrow">EDITING WORKSPACE</span><h1 id="projectTitle">Untitled project</h1></div>
+          <button class="ghost-btn" id="renameBtn">Rename</button>
+        </div>
+
+        <div class="preview-card">
+          <div class="preview-topline">
+            <span class="live-dot"></span><span>PREVIEW MONITOR</span>
+            <span class="preview-resolution" id="ratioLabel">9:16</span>
+          </div>
+          <div class="preview-wrap" id="previewWrap">
+            <video id="previewVideo" playsinline muted></video>
+            <img id="previewImage" alt="Selected image clip preview">
+            <div class="empty-preview" id="emptyPreview">
+              <div class="empty-icon">▶</div>
+              <b>Your story starts here</b>
+              <span>Import footage to begin editing</span>
+              <button class="primary-btn" id="emptyImportBtn">＋ Import media</button>
+            </div>
+            <div class="text-overlay" id="textOverlay"></div>
+            <div class="preview-watermark">VIDEO CUT <i>STUDIO</i></div>
+          </div>
+          <div class="transport">
+            <span class="timecode" id="currentTime">00:00.0</span>
+            <div class="transport-controls">
+              <button class="icon-btn" id="backBtn" title="Previous clip">|◀</button>
+              <button class="play-btn" id="playBtn" title="Play">▶</button>
+              <button class="icon-btn" id="forwardBtn" title="Next clip">▶|</button>
+            </div>
+            <span class="timecode" id="totalTime">00:00.0</span>
+          </div>
+        </div>
+
+        <div class="timeline-card">
+          <div class="timeline-header">
+            <div><span class="eyebrow">SEQUENCE</span><h2>Timeline</h2></div>
+            <div class="timeline-tools">
+              <button class="tool-btn" id="splitBtn">✂ Split</button>
+              <button class="tool-btn" id="duplicateBtn">▣ Duplicate</button>
+              <button class="tool-btn danger-text" id="deleteBtn">Delete</button>
+            </div>
+          </div>
+          <div class="timeline-ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span></div>
+          <div class="timeline-scroll" id="timelineScroll">
+            <div class="track-row"><div class="track-label">VIDEO</div><div class="track-lane" id="videoTrack"><span class="track-empty">Import clips to build your sequence</span></div></div>
+            <div class="track-row"><div class="track-label">AUDIO</div><div class="track-lane audio-lane" id="audioTrack"><span class="track-empty">Add music or sound</span></div></div>
+            <div class="track-row"><div class="track-label">TEXT</div><div class="track-lane text-lane" id="textTrack"><span class="track-empty">Add titles and captions</span></div></div>
+            <div class="playhead" id="playhead"></div>
+          </div>
+          <div class="timeline-footer">
+            <span id="clipCount">0 clips</span>
+            <div class="zoom-controls"><button id="zoomOut">−</button><span id="zoomLabel">100%</span><button id="zoomIn">＋</button></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="inspector">
+        <div class="inspector-tabs">
+          <button class="tab active" data-tab="media">Media</button>
+          <button class="tab" data-tab="edit">Edit</button>
+          <button class="tab" data-tab="text">Text</button>
+          <button class="tab" data-tab="audio">Audio</button>
+        </div>
+
+        <section class="tab-panel active" id="panel-media">
+          <div class="panel-title"><span class="eyebrow">ASSET LIBRARY</span><h2>Media bin</h2></div>
+          <label class="dropzone" id="dropzone">
+            <input type="file" id="mediaInput" accept="video/*,image/*" multiple hidden>
+            <span class="upload-icon">↑</span><b>Import video or image</b><small>Tap to browse your device</small>
+          </label>
+          <div class="asset-list" id="assetList"><div class="empty-assets">Your imported assets will appear here.</div></div>
+          <div class="panel-note">Files stay on your device. This starter version does not upload your footage to a server.</div>
+        </section>
+
+        <section class="tab-panel" id="panel-edit">
+          <div class="panel-title"><span class="eyebrow">CLIP CONTROLS</span><h2>Adjust clip</h2></div>
+          <div id="noSelection" class="empty-panel">Select a clip on the timeline to edit it.</div>
+          <div id="clipControls" class="control-stack hidden">
+            <div class="selected-name" id="selectedName">No clip selected</div>
+            <label>Trim start <output id="startValue">0.0s</output><input id="trimStart" type="range" min="0" max="10" step="0.1" value="0"></label>
+            <label>Trim end <output id="endValue">0.0s</output><input id="trimEnd" type="range" min="0" max="10" step="0.1" value="10"></label>
+            <label>Playback speed<select id="speedSelect"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1× Normal</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+            <label>Transition<select id="transitionSelect"><option value="none">None</option><option value="fade">Fade in</option></select></label>
+            <label>Clip volume <output id="volumeValue">100%</output><input id="clipVolume" type="range" min="0" max="1" step="0.05" value="1"></label>
+            <div class="ratio-picker"><span>Canvas ratio</span><div><button data-ratio="9:16" class="ratio active">9:16</button><button data-ratio="16:9" class="ratio">16:9</button><button data-ratio="1:1" class="ratio">1:1</button></div></div>
+          </div>
+        </section>
+
+        <section class="tab-panel" id="panel-text">
+          <div class="panel-title"><span class="eyebrow">GRAPHICS</span><h2>Text studio</h2></div>
+          <label class="field-label">Your text<input id="textInput" type="text" maxlength="100" placeholder="Type a title or caption"></label>
+          <label class="field-label">Text style<select id="textStyle"><option value="bold">Bold title</option><option value="subtitle">Subtitle</option><option value="minimal">Minimal</option></select></label>
+          <button class="primary-btn full-btn" id="addTextBtn">＋ Add text overlay</button>
+          <div class="asset-list" id="textList"><div class="empty-assets">No text overlays yet.</div></div>
+          <p class="panel-note">Text is positioned centrally in this starter release. More layout controls can be added next.</p>
+        </section>
+
+        <section class="tab-panel" id="panel-audio">
+          <div class="panel-title"><span class="eyebrow">SOUND DESIGN</span><h2>Audio library</h2></div>
+          <label class="dropzone compact">
+            <input type="file" id="audioInput" accept="audio/*" multiple hidden>
+            <span class="upload-icon">♫</span><b>Import audio</b><small>Use music you own or have permission to use</small>
+          </label>
+          <div class="asset-list" id="audioList"><div class="empty-assets">No audio tracks added.</div></div>
+          <div class="panel-note">Imported audio can be previewed. Audio mixing in exported files is marked as a next-stage feature in this starter build.</div>
+        </section>
+      </aside>
+    </main>
+    <footer class="statusbar"><span><i class="status-dot"></i> READY</span><span>LOCAL-FIRST EDITOR</span><span>BUILD 0.1.0</span></footer>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="modal-backdrop hidden" id="exportModal">
+    <div class="modal">
+      <button class="modal-close" id="closeExport">×</button>
+      <span class="eyebrow">RENDER ENGINE</span><h2>Export your video</h2>
+      <p>Render your timeline to a WebM video file. Keep this page open while exporting.</p>
+      <label class="field-label">Quality<select id="exportQuality"><option value="720">HD · 720p</option><option value="1080">Full HD · 1080p</option></select></label>
+      <div class="progress-wrap hidden" id="exportProgressWrap"><div class="progress-track"><div id="exportProgress"></div></div><small id="exportStatus">Preparing render…</small></div>
+      <button class="primary-btn full-btn" id="startExport">Start export ↗</button>
+      <small class="modal-footnote">Export support depends on your browser's MediaRecorder capabilities. WebM output is used for this free starter version.</small>
+    </div>
+  </div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
